@@ -28,10 +28,37 @@ header {
     margin-bottom: 20px;
 }
 
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
 header h1 {
     color: #333;
     font-size: 2.5rem;
-    margin-bottom: 15px;
+    margin: 0;
+}
+
+.dark-mode-toggle {
+    background: #667eea;
+    color: white;
+    border: none;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.dark-mode-toggle:hover {
+    background: #5568d3;
+    transform: scale(1.1);
 }
 
 .date-navigation {
@@ -107,10 +134,12 @@ header h1 {
     display: flex;
     gap: 10px;
     margin-bottom: 20px;
+    flex-wrap: wrap;
 }
 
 #taskInput {
     flex: 1;
+    min-width: 200px;
     padding: 15px 20px;
     border: 2px solid #e0e0e0;
     border-radius: 10px;
@@ -119,6 +148,23 @@ header h1 {
 }
 
 #taskInput:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.priority-select,
+.category-select {
+    padding: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.3s;
+    background: white;
+}
+
+.priority-select:focus,
+.category-select:focus {
     outline: none;
     border-color: #667eea;
 }
@@ -142,6 +188,24 @@ header h1 {
 
 #addBtn:active {
     transform: translateY(0);
+}
+
+.search-section {
+    margin-bottom: 20px;
+}
+
+#searchInput {
+    width: 100%;
+    padding: 12px 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    transition: border-color 0.3s;
+}
+
+#searchInput:focus {
+    outline: none;
+    border-color: #667eea;
 }
 
 .filter-section {
@@ -259,6 +323,13 @@ header h1 {
     gap: 5px;
 }
 
+.task-text-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
 .task-text {
     color: #333;
     font-size: 1rem;
@@ -268,6 +339,81 @@ header h1 {
 .task-date {
     color: #999;
     font-size: 0.75rem;
+}
+
+.priority-badge,
+.category-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.priority-badge.priority-low {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.priority-badge.priority-medium {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.priority-badge.priority-high {
+    background: #ffebee;
+    color: #d32f2f;
+}
+
+.category-badge {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.category-badge.category-work {
+    background: #e8eaf6;
+    color: #3f51b5;
+}
+
+.category-badge.category-personal {
+    background: #fce4ec;
+    color: #c2185b;
+}
+
+.category-badge.category-shopping {
+    background: #e0f2f1;
+    color: #00796b;
+}
+
+.category-badge.category-health {
+    background: #fff9c4;
+    color: #f57f17;
+}
+
+.category-badge.category-other {
+    background: #e0e0e0;
+    color: #616161;
+}
+
+.task-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.edit-btn {
+    padding: 5px 12px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background 0.3s;
+}
+
+.edit-btn:hover {
+    background: #45a049;
 }
 
 .delete-btn {
@@ -632,4 +778,161 @@ header h1 {
     .modal-content {
         width: 95%;
     }
+}
+
+/* Dark Mode */
+body.dark-mode {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+}
+
+body.dark-mode .container {
+    background: #1e1e1e;
+    color: #e0e0e0;
+}
+
+body.dark-mode header h1 {
+    color: #e0e0e0;
+}
+
+body.dark-mode .date {
+    color: #b0b0b0;
+}
+
+body.dark-mode .nav-btn {
+    background: #667eea;
+}
+
+body.dark-mode .period-btn {
+    background: #2c2c2c;
+    color: #e0e0e0;
+}
+
+body.dark-mode .period-btn:hover {
+    background: #3c3c3c;
+}
+
+body.dark-mode .period-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+body.dark-mode #taskInput,
+body.dark-mode #searchInput,
+body.dark-mode .priority-select,
+body.dark-mode .category-select {
+    background: #2c2c2c;
+    color: #e0e0e0;
+    border-color: #444;
+}
+
+body.dark-mode #taskInput::placeholder,
+body.dark-mode #searchInput::placeholder {
+    color: #888;
+}
+
+body.dark-mode .filter-btn {
+    background: #2c2c2c;
+    color: #e0e0e0;
+}
+
+body.dark-mode .filter-btn:hover {
+    background: #3c3c3c;
+}
+
+body.dark-mode .filter-btn.active {
+    background: #667eea;
+    color: white;
+}
+
+body.dark-mode .stats {
+    border-color: #444;
+}
+
+body.dark-mode #taskCount {
+    color: #b0b0b0;
+}
+
+body.dark-mode .task-item {
+    background: #2c2c2c;
+}
+
+body.dark-mode .task-item:hover {
+    background: #3c3c3c;
+}
+
+body.dark-mode .task-text {
+    color: #e0e0e0;
+}
+
+body.dark-mode .task-date {
+    color: #888;
+}
+
+body.dark-mode .empty-state {
+    color: #888;
+}
+
+body.dark-mode .week-day {
+    background: #2c2c2c;
+}
+
+body.dark-mode .week-day.today {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+}
+
+body.dark-mode .week-day-header {
+    border-color: #444;
+}
+
+body.dark-mode .week-day-name {
+    color: #667eea;
+}
+
+body.dark-mode .week-day-date {
+    color: #e0e0e0;
+}
+
+body.dark-mode .week-task-item {
+    background: #1e1e1e;
+    color: #e0e0e0;
+}
+
+body.dark-mode .month-view {
+    background: #2c2c2c;
+}
+
+body.dark-mode .calendar-day {
+    background: #1e1e1e;
+}
+
+body.dark-mode .calendar-day:hover {
+    border-color: #667eea;
+}
+
+body.dark-mode .calendar-day.today {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+}
+
+body.dark-mode .calendar-day-number {
+    color: #e0e0e0;
+}
+
+body.dark-mode .modal-content {
+    background: #1e1e1e;
+}
+
+body.dark-mode .modal-header {
+    border-color: #444;
+}
+
+body.dark-mode .modal-header h3 {
+    color: #e0e0e0;
+}
+
+body.dark-mode .close {
+    color: #b0b0b0;
+}
+
+body.dark-mode .close:hover {
+    color: #e0e0e0;
 }

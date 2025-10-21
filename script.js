@@ -15,17 +15,29 @@ const monthView = document.getElementById('monthView');
 const taskModal = document.getElementById('taskModal');
 const modalDate = document.getElementById('modalDate');
 const modalTaskList = document.getElementById('modalTaskList');
+const prioritySelect = document.getElementById('prioritySelect');
+const categorySelect = document.getElementById('categorySelect');
+const searchInput = document.getElementById('searchInput');
+const darkModeToggle = document.getElementById('darkModeToggle');
 
 // State
 let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
 let currentFilter = 'all';
 let currentPeriod = 'today';
 let selectedDate = new Date();
+let searchQuery = '';
+let isDarkMode = localStorage.getItem('darkMode') === 'true';
 
 // Initialize
 init();
 
 function init() {
+    // Apply dark mode if enabled
+    if (isDarkMode) {
+        document.body.classList.add('dark-mode');
+        darkModeToggle.textContent = '☀️';
+    }
+
     displayDate();
     renderTasks();
     updateStats();
@@ -36,6 +48,18 @@ function init() {
         if (e.key === 'Enter') addTask();
     });
     clearCompleted.addEventListener('click', clearCompletedTasks);
+
+    searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.toLowerCase();
+        renderTasks();
+    });
+
+    darkModeToggle.addEventListener('click', () => {
+        isDarkMode = !isDarkMode;
+        document.body.classList.toggle('dark-mode');
+        darkModeToggle.textContent = isDarkMode ? '☀️' : '🌙';
+        localStorage.setItem('darkMode', isDarkMode);
+    });
 
     filterBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -161,7 +185,10 @@ function addTask() {
         id: Date.now(),
         text: taskText,
         completed: false,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        priority: prioritySelect.value,
+        category: categorySelect.value,
+        dueDate: null
     };
 
     tasks.unshift(task);
@@ -187,6 +214,20 @@ function deleteTask(id) {
     saveTasks();
     renderTasks();
     updateStats();
+}
+
+function editTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+
+    const newText = prompt('Edit task:', task.text);
+    if (newText !== null && newText.trim() !== '') {
+        tasks = tasks.map(t =>
+            t.id === id ? { ...t, text: newText.trim() } : t
+        );
+        saveTasks();
+        renderTasks();
+    }
 }
 
 function clearCompletedTasks() {
@@ -246,13 +287,20 @@ function renderDefaultView() {
         filteredTasks = filteredTasks.filter(task => task.completed);
     }
 
+    // Filter by search query
+    if (searchQuery) {
+        filteredTasks = filteredTasks.filter(task =>
+            task.text.toLowerCase().includes(searchQuery)
+        );
+    }
+
     if (filteredTasks.length === 0) {
         emptyState.classList.add('show');
         taskList.style.display = 'none';
     } else {
         filteredTasks.forEach(task => {
             const li = document.createElement('li');
-            li.className = `task-item ${task.completed ? 'completed' : ''}`;
+            li.className = `task-item ${task.completed ? 'completed' : ''} priority-${task.priority || 'medium'}`;
 
             const taskDate = new Date(task.createdAt);
             const dateStr = taskDate.toLocaleDateString('ko-KR', {
@@ -262,14 +310,24 @@ function renderDefaultView() {
                 minute: '2-digit'
             });
 
+            const priorityBadge = `<span class="priority-badge priority-${task.priority || 'medium'}">${task.priority || 'medium'}</span>`;
+            const categoryBadge = task.category ? `<span class="category-badge category-${task.category}">${task.category}</span>` : '';
+
             li.innerHTML = `
                 <input type="checkbox" class="checkbox" ${task.completed ? 'checked' : ''}
                        onchange="toggleTask(${task.id})">
                 <div class="task-content">
-                    <span class="task-text">${escapeHtml(task.text)}</span>
+                    <div class="task-text-row">
+                        <span class="task-text">${escapeHtml(task.text)}</span>
+                        ${priorityBadge}
+                        ${categoryBadge}
+                    </div>
                     <span class="task-date">${dateStr}</span>
                 </div>
-                <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+                <div class="task-actions">
+                    <button class="edit-btn" onclick="editTask(${task.id})">Edit</button>
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+                </div>
             `;
 
             taskList.appendChild(li);
@@ -427,7 +485,7 @@ function showDayModal(date) {
 
         filteredDayTasks.forEach(task => {
             const li = document.createElement('li');
-            li.className = `task-item ${task.completed ? 'completed' : ''}`;
+            li.className = `task-item ${task.completed ? 'completed' : ''} priority-${task.priority || 'medium'}`;
 
             const taskDate = new Date(task.createdAt);
             const timeStr = taskDate.toLocaleTimeString('ko-KR', {
@@ -435,14 +493,24 @@ function showDayModal(date) {
                 minute: '2-digit'
             });
 
+            const priorityBadge = `<span class="priority-badge priority-${task.priority || 'medium'}">${task.priority || 'medium'}</span>`;
+            const categoryBadge = task.category ? `<span class="category-badge category-${task.category}">${task.category}</span>` : '';
+
             li.innerHTML = `
                 <input type="checkbox" class="checkbox" ${task.completed ? 'checked' : ''}
                        onchange="toggleTask(${task.id})">
                 <div class="task-content">
-                    <span class="task-text">${escapeHtml(task.text)}</span>
+                    <div class="task-text-row">
+                        <span class="task-text">${escapeHtml(task.text)}</span>
+                        ${priorityBadge}
+                        ${categoryBadge}
+                    </div>
                     <span class="task-date">${timeStr}</span>
                 </div>
-                <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+                <div class="task-actions">
+                    <button class="edit-btn" onclick="editTask(${task.id})">Edit</button>
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+                </div>
             `;
 
             modalTaskList.appendChild(li);
